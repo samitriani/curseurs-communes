@@ -1,0 +1,182 @@
+# Profil investisseur — pilote les filtres, le scoring et les simulations.
+# Tout chiffre ici est un paramètre du modèle, jamais une valeur en dur du code.
+
+investisseur:
+  tmi: 0.30                      # tranche marginale d'imposition
+  propriete: nom_propre          # seul propriétaire ; exclut SCI et SARL de famille
+
+capacite:
+  apport: 10000
+  budget_min: 80000              # coût TOTAL de l'opération, pas le prix affiché
+  budget_max: 100000             # prix + notaire + mobilier + garantie + dossier
+  effort_max_mensuel: 100        # plafond non négociable
+
+financement:
+  duree_annees: 25
+  # Taux moyen négocié sur 25 ans, hors assurance : 4,00 %, relevé CAFPI du
+  # 1er janvier 2027.
+  # https://www.cafpi.fr/credit-immobilier/barometre-taux/actualites-taux/analyse-taux-credit-immobilier-janvier-2027
+  # Recoupement : 4,03 % chez Empruntis (décembre 2026). L'Observatoire Crédit
+  # Logement/CSA donne 3,72 %, mais pour des prêts accordés en novembre 2026.
+  #
+  # `auto` reste possible : dernier taux publié par la Banque de France (table
+  # `taux_credit`, scripts/ingerer_taux_credit.py). Cette série est toutes
+  # durées confondues et sous-estime donc un prêt sur 25 ans.
+  taux_annuel: 0.0400
+  taux_assurance: 0.003          # varie du simple au triple selon l'âge
+  # À 3,0 % l'effort tombe à -74 €/mois, à 4,0 % il monte à -119 €.
+  # Correction d'une affirmation antérieure : ce taux N'EST PAS invérifiable.
+  # L'Observatoire Crédit Logement/CSA publie le taux moyen mensuel par durée.
+  # À récupérer, comme les frais de notaire qui varient désormais par
+  # département depuis le relèvement des droits de mutation de 2025.
+
+strategie:
+  regime: lmnp_reel              # démontré par scripts/comparer_regimes.py
+  repli: micro_bic               # si la comptabilité du réel devient un frein
+  meuble: true
+  horizons: [15, 20]             # les deux sorties sont évaluées, aucune n'est privilégiée
+  # À 15 ans la revente rapporte +1 710 €, à 20 ans +14 317 € pour 5 878 €
+  # d'effort supplémentaire. Le prêt sur 25 ans n'est cohérent qu'avec une
+  # sortie tardive : c'est la revente à mi-parcours qui détruit le résultat.
+
+geographie:
+  perimetre: metropole           # exclut les DOM (départements 971 à 976)
+  exclure_arrondissements: true  # Paris, Lyon, Marseille : on achète dans la
+                                 # commune, pas dans l'arrondissement, et le
+                                 # REI ne publie pas de taux à cette maille
+
+  # Aucun seuil de population. Un seuil à 20 000 écartait 90 % des communes
+  # viables (9 retenues au lieu de 87) et un seuil à 50 000 n'en laissait
+  # aucune — sans que rien ne signale que la liste vide venait du filtre.
+  # Il était de toute façon redondant : la fiabilité des loyers et le volume
+  # de transactions écartent déjà les communes trop petites, pour une raison
+  # lisible. Sans seuil, on retrouve exactement les mêmes 87 communes qu'avec
+  # un seuil à 1 000.
+  # La taille de la commune reste un facteur de RISQUE (dépendance à un
+  # employeur unique) : elle a sa place dans le scoring, pas dans un filtre
+  # d'entrée silencieux.
+  population_min: 0
+
+# --- Positions de départ des curseurs --------------------------------------
+# CE NE SONT PAS DES FILTRES. `src/selection.py` évalue toutes les communes
+# sans jamais appliquer ces valeurs : elles ne servent qu'à prérégler les
+# curseurs de l'outil de tri, où leur effet est visible et réversible.
+#
+# La raison est une leçon payée : un seuil de population à 20 000 écartait
+# 90 % des communes viables et à 50 000 n'en laissait aucune, sans que la
+# liste vide n'indique que le problème venait du seuil. Un critère de choix
+# écrit en dur devient invisible ; il doit rester sous la main.
+# Calibrage : rendre visible la classe des villes-centres de 100 000 à
+# 200 000 habitants — Saint-Étienne, Reims, Le Havre, Dijon, Le Mans, Amiens.
+# Sur les 116 villes de plus de 50 000 habitants, aucune ne tient un effort de
+# 100 €/mois au-delà de 40 m², et Reims (2 731 €/m²) comme Le Havre (2 308 €/m²)
+# n'y tiennent à AUCUNE surface : en studio de 25 m², la seule qui rentre dans
+# le budget, elles coûtent encore 183 € et 146 €/mois.
+# Les curseurs sont donc ouverts pour les montrer, et une alerte signale
+# chaque commune dépassant le plafond de 100 € fixé dans `capacite`.
+# Montrer et signaler, plutôt que cacher.
+curseurs_par_defaut:
+  effort_mensuel_max: 200
+  prix_m2_max: 2800
+
+  # Desserré de 18 à 22 après confrontation à des annonces réelles. Trois
+  # raisons : la valeur est une ESTIMATION (taux × constante calibrée), la
+  # taxe foncière est déjà intégralement comptée dans l'effort mensuel — donc
+  # un curseur séparé la compte deux fois — et à 18 il écartait Hénin-Beaumont
+  # et Chaumont, deux communes réellement couvertes par les alertes, pour
+  # 1,5 € et 1,2 € d'écart. Le curseur ne coupe que 4 % des communes à 18,
+  # mais ces 4 % sont précisément les villes-centres visées.
+  # À resserrer volontairement si l'objectif est d'éviter les communes
+  # exposées à de futures hausses de taux, ce que l'effort ne capture pas.
+  taxe_fonciere_m2_max: 22
+  transactions_annuelles_min: 80
+  population_min: 5000
+  loyer_fiable_uniquement: true
+  rendement_brut_max: 0.10       # au-delà, c'est un signal d'alerte, pas une aubaine
+
+  # Vacance LOVAC, deux durées aux significations très différentes.
+  # Au-delà de deux ans : un parc qui ne trouve plus preneur du tout. C'est le
+  # signal structurel, et le seul des deux qui mérite de filtrer.
+  # En deçà de deux ans : tout le reste — rotation locative, mais aussi biens
+  # en vente, en travaux ou en succession. Ce n'est PAS la friction entre deux
+  # locataires, qui se mesure en semaines.
+  # Quartiles réels : >2 ans médiane 3,5 %, 75e 5,6 %, 90e 8,2 %.
+  #                   <2 ans médiane 5,4 %, 75e 6,6 %, 90e 7,9 %.
+  vacance_longue_max: 0.06
+  # Desserré de 7,5 % à 10 % après avoir constaté qu'il éliminait seul
+  # Saint-Étienne (9,4 %) et Auxerre (8,7 %). La faute était double : un seuil
+  # inventé, et un libellé faux. Cette colonne n'est pas la friction entre deux
+  # locataires — un logement vide depuis dix-huit mois y figure. Elle mélange
+  # rotation locative, biens en vente, en travaux et en succession. Elle mérite
+  # une alerte, pas une élimination : on signale fort, on filtre doucement.
+  # Stocké en taux, affiché en jours par an dans l'interface (× 365) : le
+  # jour est comparable à la provision — 5 % valent 18,25 jours — là où le
+  # pourcentage ne parle à personne. La conversion suppose une vacance répartie
+  # uniformément sur le parc, ce qui est faux au niveau du logement : elle
+  # décrit la moyenne du parc, pas une prévision individuelle.
+  vacance_courte_max: 0.10       # 37 jours par an
+  exiger_donnee_vacance: false   # 30 % des communes sont secrétisées
+
+  # Trajectoire INSEE 2011-2022 — l'axe qui manquait au diagnostic.
+  # Les ménages plutôt que la population : ce sont les foyers qui louent.
+  # 12 % des communes en perdent, et c'est un seuil naturel : zéro.
+  evol_menages_min: 0.0
+  # Points de vacance gagnés en onze ans. Une vacance qui monte est un marché
+  # qui se vide en temps réel — plus parlant qu'un niveau instantané, qui peut
+  # n'être qu'une caractéristique ancienne du parc. 29 % dépassent +2 points.
+  derive_vacance_max: 2.0
+
+# --- Critères non encore disponibles ---------------------------------------
+# Ils manquent au diagnostic et leur absence est la limite principale de
+# l'outil aujourd'hui. Tant qu'ils ne sont pas chargés, aucun tri ne distingue
+# une ville qui se tient d'une ville qui se vide.
+manquants:
+  - evolution_emploi             # dépendance à un employeur unique (INSEE)
+  - dpe                          # G interdit depuis 2025, F en 2028 (par bien)
+  - copro_degradee               # ce qui aurait fait tomber Grigny, et que la
+                                 # vacance ne capte pas : la commune a MOINS de
+                                 # vacance que Saint-Étienne. Le risque y est
+                                 # l'impayé de charges, pas le logement vide.
+
+# --- Hypothèses d'exploitation --------------------------------------------
+# Provisions, pas dépenses : les retirer ne rend pas l'opération meilleure,
+# ça déplace le coût vers une facture ponctuelle payée en cash.
+exploitation:
+  # Charges de copropriété restant à la charge du BAILLEUR, en €/m²/an.
+  #
+  # Ce chiffre valait 5 et vivait en dur dans DEUX fichiers (enrichissement.py
+  # et selection.py), sans nom ni justification. C'est l'hypothèse qui pèse le
+  # plus lourd sur la décision : entre 5 et 20 €/m²/an, 49 annonces sur 142
+  # passent de part et d'autre du plafond d'effort.
+  #
+  # Aucune donnée ouverte ne le mesure. Le registre national des copropriétés
+  # (ANAH) publie bien 72 colonnes par immeuble, mais AUCUNE financière : les
+  # champs budgétaires y sont expressément masqués. Les sources secondaires se
+  # contredisent — l'observatoire OSCAR de l'ARC donnait 37,50 €/m²/an en
+  # province en 2011, des reprises récentes annoncent 25 à 30 au niveau
+  # national, aucune ne sépare le récupérable du non-récupérable.
+  #
+  # Calibrage retenu, à défaut de mesure : environ 30 €/m²/an de charges
+  # totales en province, dont une part non récupérable de l'ordre de 28 %. Le
+  # décret 87-713 laisse au bailleur les honoraires de syndic, l'assurance de
+  # l'immeuble, le gros entretien et le fonds travaux ALUR (5 % minimum du
+  # budget), et rend récupérables l'ascenseur, l'eau, le chauffage collectif et
+  # l'entretien courant. Un immeuble ancien sans ascenseur ni chauffage
+  # collectif a des charges totales bien plus basses, mais une part non
+  # récupérable bien plus haute : les deux effets se compensent en partie.
+  #
+  # C'est un ORDRE DE GRANDEUR, pas une mesure. La vraie valeur figure dans
+  # l'annonce quand elle la donne, sinon elle s'obtient en appelant l'agence —
+  # et `annonces.charges_copro_annuelles` la remplace alors, bien par bien.
+  charges_copro_m2_an: 8
+  taux_vacance: 0.05
+  taux_travaux: 0.04
+  assurance_pno: 150
+  comptabilite: 300
+  mobilier: 4000
+  frais_garantie: 1500
+  frais_dossier: 1000
+
+# --- Limites connues -------------------------------------------------------
+# Loyers non indexés sur l'IRL : biais systématique contre l'immobilier.
+# À 1,5 %/an, le loyer de la 20e année serait 35 % plus haut.

@@ -1,0 +1,5 @@
+# Données sources et sorties régénérables
+data/
+gui/artifact.html
+__pycache__/
+.pytest_cache/

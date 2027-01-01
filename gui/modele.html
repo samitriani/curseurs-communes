@@ -1,0 +1,974 @@
+<title>Curseurs Communes</title>
+<meta name="claude:search" content="Outil de comparaison des communes françaises pour l'investissement locatif. Des curseurs filtrent plus de 11 000 communes selon la surface, l'effort mensuel, le rendement, la vacance, l'évolution des ménages, le prix au m² et la taxe foncière. Tableau triable avec alertes et histogramme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  /* Palette complète en clair sur :root nu — l'état « système » du visualiseur
+     ne pose aucun attribut, seul prefers-color-scheme sépare alors les thèmes. */
+  :root {
+    --ground: #eef1f5;
+    --surface: #ffffff;
+    --surface-2: #f7f9fb;
+    --line: #d6dde6;
+    --line-fort: #b8c3d0;
+    --ink: #1b2430;
+    --ink-doux: #556373;
+    --ink-tenu: #7d8a99;
+    --accent: #2c4a7c;
+    --accent-doux: #e5ebf4;
+    --ok: #2e6b4f;
+    --ok-fond: #e3efe8;
+    --warn: #9a6714;
+    --warn-fond: #f7eeda;
+    --risk: #a33b32;
+    --risk-fond: #f8e5e3;
+    --ombre: 0 1px 2px rgba(27, 36, 48, .06), 0 4px 12px rgba(27, 36, 48, .04);
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --ground: #10141a;
+      --surface: #181d25;
+      --surface-2: #1e242e;
+      --line: #2c3542;
+      --line-fort: #3d4956;
+      --ink: #e3e9f1;
+      --ink-doux: #9aa7b8;
+      --ink-tenu: #6f7d8e;
+      --accent: #7ba3dd;
+      --accent-doux: #1d2a3d;
+      --ok: #6cbb92;
+      --ok-fond: #172a22;
+      --warn: #d5a44f;
+      --warn-fond: #2c2314;
+      --risk: #dd8078;
+      --risk-fond: #2e1a18;
+      --ombre: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .22);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #10141a;
+    --surface: #181d25;
+    --surface-2: #1e242e;
+    --line: #2c3542;
+    --line-fort: #3d4956;
+    --ink: #e3e9f1;
+    --ink-doux: #9aa7b8;
+    --ink-tenu: #6f7d8e;
+    --accent: #7ba3dd;
+    --accent-doux: #1d2a3d;
+    --ok: #6cbb92;
+    --ok-fond: #172a22;
+    --warn: #d5a44f;
+    --warn-fond: #2c2314;
+    --risk: #dd8078;
+    --risk-fond: #2e1a18;
+    --ombre: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .22);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .enveloppe { max-width: 1380px; margin: 0 auto; padding: 32px 24px 72px; }
+
+  /* ---- En-tête ---- */
+  header { margin-bottom: 28px; }
+  .surtitre {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ink-tenu); font-weight: 600; margin: 0 0 10px;
+  }
+  h1 {
+    font-family: Spectral, Georgia, serif;
+    font-size: clamp(30px, 4vw, 42px); font-weight: 600;
+    letter-spacing: -.015em; line-height: 1.12; margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .chapeau {
+    max-width: 66ch; color: var(--ink-doux); font-size: 16px; margin: 0;
+  }
+
+  .avertissement {
+    display: flex; gap: 14px; align-items: flex-start;
+    margin-top: 22px; padding: 16px 18px;
+    background: var(--warn-fond); border-left: 3px solid var(--warn);
+    border-radius: 0 6px 6px 0;
+  }
+  .avertissement strong { color: var(--warn); }
+  .avertissement p { margin: 0; font-size: 14px; max-width: 78ch; }
+
+  /* ---- Grille principale ---- */
+  .grille {
+    display: grid; grid-template-columns: 288px minmax(0, 1fr);
+    gap: 24px; align-items: start; margin-top: 28px;
+  }
+  @media (max-width: 940px) { .grille { grid-template-columns: 1fr; } }
+
+  /* ---- Rail des curseurs ---- */
+  .rail {
+    position: sticky; top: 20px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 8px; padding: 20px; box-shadow: var(--ombre);
+    display: flex; flex-direction: column; gap: 20px;
+    max-height: calc(100vh - 40px); overflow-y: auto;
+  }
+  @media (max-width: 940px) { .rail { position: static; max-height: none; } }
+
+  .rail h2 {
+    font-family: Spectral, Georgia, serif; font-size: 17px; font-weight: 600;
+    margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+  }
+
+  .curseur { display: flex; flex-direction: column; gap: 7px; }
+  .curseur-tete {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  }
+  .curseur-tete label {
+    font-size: 12.5px; font-weight: 500; color: var(--ink-doux);
+  }
+  .curseur-valeur {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 13px; font-weight: 500; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .curseur-note { font-size: 11.5px; color: var(--ink-tenu); margin: 0; }
+
+  /* Paire min/max : deux glissières distinctes plutôt qu'une double poignée
+     sur une seule piste — plus robuste, et ce que « curseurs min et max »
+     désigne littéralement. */
+  .curseur-double { display: flex; flex-direction: column; gap: 8px; }
+  .curseur-double-ligne { display: flex; align-items: center; gap: 9px; }
+  .curseur-mini {
+    flex: none; width: 26px; font-size: 10px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; color: var(--ink-tenu);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 3px; border-radius: 2px;
+    background: var(--line-fort); outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 15px; height: 15px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--accent); cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--accent); cursor: pointer; border-color: var(--surface);
+  }
+  input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+  .bascule {
+    display: flex; align-items: flex-start; gap: 9px;
+    font-size: 12.5px; color: var(--ink-doux); cursor: pointer;
+  }
+  .bascule input { margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+
+  .rail-pied {
+    border-top: 1px solid var(--line); padding-top: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  button.reinit {
+    font-family: inherit; font-size: 12.5px; font-weight: 500;
+    padding: 8px 12px; border-radius: 6px; cursor: pointer;
+    background: var(--surface-2); color: var(--ink-doux);
+    border: 1px solid var(--line);
+  }
+  button.reinit:hover { border-color: var(--line-fort); color: var(--ink); }
+  button.reinit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---- Bandeau de synthèse ---- */
+  .synthese {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 8px; padding: 20px 22px; box-shadow: var(--ombre);
+    margin-bottom: 18px;
+  }
+  .compteurs { display: flex; flex-wrap: wrap; gap: 30px; }
+  .compteur-valeur {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 27px; font-weight: 500; line-height: 1.1;
+    font-variant-numeric: tabular-nums; display: block;
+  }
+  .compteur-libelle {
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-tenu); font-weight: 600; margin-top: 5px; display: block;
+  }
+  .c-ok .compteur-valeur { color: var(--ok); }
+  .c-warn .compteur-valeur { color: var(--warn); }
+  .c-risk .compteur-valeur { color: var(--risk); }
+
+  /* ---- Histogramme : voir ce que le curseur coupe ---- */
+  .histo { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .histo-titre {
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-tenu); font-weight: 600; margin: 0 0 12px;
+  }
+  .barres { display: flex; align-items: flex-end; gap: 2px; height: 62px; }
+  .barre { flex: 1; position: relative; border-radius: 1px 1px 0 0; min-height: 2px;
+           background: var(--line-fort); transition: background .15s; }
+  .barre.retenue { background: var(--accent); }
+  .barre-axe {
+    display: flex; justify-content: space-between; margin-top: 7px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; color: var(--ink-tenu);
+  }
+
+  /* ---- Tableau ---- */
+  .tableau-boite {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 8px; box-shadow: var(--ombre); overflow: hidden;
+  }
+  .tableau-tete {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 16px; flex-wrap: wrap;
+    padding: 14px 20px; border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .tableau-tete h2 {
+    font-family: Spectral, Georgia, serif; font-size: 17px;
+    font-weight: 600; margin: 0;
+  }
+  .tri { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-doux); }
+  select {
+    font-family: inherit; font-size: 12.5px; padding: 6px 9px;
+    border-radius: 5px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); cursor: pointer;
+  }
+  select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .defilement { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th {
+    position: sticky; top: 0; z-index: 1;
+    background: var(--surface-2); text-align: right;
+    font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--ink-tenu); font-weight: 600;
+    padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  thead th:first-child, thead th:nth-child(2) { text-align: left; }
+  tbody td {
+    padding: 11px 12px; border-bottom: 1px solid var(--line);
+    text-align: right; white-space: nowrap;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  tbody td.texte {
+    text-align: left; font-family: "IBM Plex Sans", sans-serif;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+
+  .nom-commune { font-weight: 500; }
+  .dep { color: var(--ink-tenu); font-size: 12px; margin-left: 6px; }
+
+  /* Bande de sévérité : l'état se lit dans la forme, pas seulement dans le chiffre. */
+  .bande { border-left: 3px solid transparent; }
+  .bande.sain { border-left-color: var(--ok); }
+  .bande.vigilance { border-left-color: var(--warn); }
+  .bande.danger { border-left-color: var(--risk); }
+
+  .positif { color: var(--ok); }
+  .negatif { color: var(--ink); }
+
+  .puces { display: flex; flex-wrap: wrap; gap: 4px; max-width: 320px; }
+  .puce {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 10.5px; font-weight: 500; padding: 2px 7px;
+    border-radius: 3px; white-space: nowrap;
+  }
+  .puce.v { background: var(--warn-fond); color: var(--warn); }
+  .puce.d { background: var(--risk-fond); color: var(--risk); }
+  .puce.aucune { background: var(--ok-fond); color: var(--ok); }
+
+  .vide { padding: 48px 24px; text-align: center; color: var(--ink-doux); }
+  .vide strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 6px; }
+
+  .reste {
+    padding: 12px 20px; font-size: 12.5px; color: var(--ink-tenu);
+    background: var(--surface-2); border-top: 1px solid var(--line);
+  }
+
+  footer {
+    margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--ink-tenu); max-width: 78ch;
+  }
+  footer p { margin: 0 0 8px; }
+  footer code {
+    font-family: "IBM Plex Mono", monospace; font-size: 11.5px;
+    background: var(--surface-2); padding: 1px 5px; border-radius: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<div class="enveloppe">
+  <header>
+    <p class="surtitre">Investissement locatif · référentiel open data</p>
+    <h1>Toutes les communes, aucun filtre imposé</h1>
+    <p class="chapeau">
+      Chaque commune de France métropolitaine où le calcul est possible a été évaluée :
+      l'outil simule l'achat que le budget y permet, cherche la surface qui minimise
+      l'effort, et publie le résultat sans trier. Les curseurs sont à toi.
+    </p>
+    <div class="avertissement">
+      <p>
+        <strong>Le risque est mesuré, sauf au niveau de l'immeuble.</strong>
+        La vacance est chargée — deux durées, dont celle de plus de deux ans qui
+        signale un parc qui ne trouve plus preneur — et la trajectoire aussi :
+        évolution des ménages et dérive de la vacance sur onze ans. Ces axes
+        font ce pour quoi ils sont là : les villes dont l'industrie est morte
+        sortent désormais du classement quand les curseurs sont serrés, parce
+        qu'elles perdent des ménages pendant que leur vacance grimpe.
+      </p>
+      <p style="margin-top: 10px">
+        Ce qui reste invisible est d'une autre nature. <strong>Grigny,
+        Sarcelles et Clichy-sous-Bois passent tous les filtres sans déclencher
+        la moindre alerte</strong> — leur vacance est basse, leur demande
+        locative réelle, leur démographie saine. Leur risque tient à des
+        copropriétés dégradées sous opération publique de sauvetage, où les
+        charges impayées et les travaux votés se transmettent avec le lot et
+        où la revente devient difficile à financer. Cela se joue d'un immeuble
+        à l'autre dans la même rue, et aucune donnée communale ne peut le voir.
+        Ce tableau désigne des villes à explorer, jamais un bien à acheter.
+      </p>
+    </div>
+  </header>
+
+  <div class="grille">
+    <aside class="rail">
+      <h2>Curseurs</h2>
+
+      <div class="curseur">
+        <div class="curseur-tete">
+          <label>Surface visée</label>
+          <span class="curseur-valeur" id="v-surface"></span>
+        </div>
+        <div class="curseur-double">
+          <div class="curseur-double-ligne">
+            <span class="curseur-mini">min</span>
+            <input type="range" id="c-surface-min" min="20" max="90" step="5">
+          </div>
+          <div class="curseur-double-ligne">
+            <span class="curseur-mini">max</span>
+            <input type="range" id="c-surface-max" min="20" max="90" step="5">
+          </div>
+        </div>
+        <p class="curseur-note">
+          De 20 à 90 m², par pas de 5. Le tableau affiche, pour chaque commune,
+          l'éventail atteignable dans cette plage — du plus favorable au plus
+          coûteux — sans choisir une taille à ta place. Départ sur la plage
+          entière : à toi de la resserrer.
+        </p>
+      </div>
+
+      <div class="curseur">
+        <div class="curseur-tete">
+          <label for="c-effort">Effort mensuel maximum</label>
+          <span class="curseur-valeur" id="v-effort"></span>
+        </div>
+        <input type="range" id="c-effort" min="-200" max="400" step="10">
+        <p class="curseur-note">
+          Ce qui sort de ta poche chaque mois. Ouvert au-delà de ton plafond
+          de 100 € pour laisser voir les villes-centres ; celles qui le
+          dépassent sont signalées en rouge plutôt que masquées.
+        </p>
+      </div>
+
+      <div class="curseur">
+        <div class="curseur-tete">
+          <label for="c-brut">Rendement brut maximum</label>
+          <span class="curseur-valeur" id="v-brut"></span>
+        </div>
+        <input type="range" id="c-brut" min="4" max="25" step="0.5">
+        <p class="curseur-note">Un plafond, pas un plancher : au-delà, la vacance mange l'écart.</p>
+      </div>
+
+      <div class="curseur">
+        <div class="curseur-tete">
+          <label for="c-vaclong">Vacance de plus de 2 ans</label>
+          <span class="curseur-valeur" id="v-vaclong"></span>
+        </div>
+        <input type="range" id="c-vaclong" min="1" max="20" step="0.5">
+        <p class="curseur-note">
+          Parc qui ne trouve plus preneur du tout. Médiane française : 3,5 %.
+        </p>
+      </div>
+
+      <div class="curseur">
+        <div class="curseur-tete">
+          <label for="c-vaccourt">Vacance de moins de 2 ans</label>
+          <span class="curseur-valeur" id="v-vaccourt"></span>
+        </div>
+        <input type="range" id="c-vaccourt" min="5" max="60" step="1">
+        <p class="curseur-note">
+          Exprimé en jours par an, pour être comparable à ta provision — 5 %
+          de provision valent 18 jours. C'est une moyenne sur tout le parc
+          privé, pas la prévision pour un logement : la vacance est très
+          concentrée, la plupart des logements ne sont jamais vides.
+          Et elle compte aussi les biens en vente, en travaux ou en
+          succession. Médiane française : 20 jours.
+        </p>
+      </div>
+
+      <div class="curseur">
+        <div class="curseur-tete">
+          <label for="c-menages">Évolution des ménages</label>
+          <span class="curseur-valeur" id="v-menages"></span>
+        </div>
+        <input type="range" id="c-menages" min="-150" max="150" step="5">
+        <p class="curseur-note">
+          Minimum, par an sur 2011-2022. Ce sont les ménages qui louent, pas
+          les habitants : une commune peut perdre de la population et gagner
+          des foyers par décohabitation. Médiane : +0,91 %/an.
+          12 % des communes en perdent.
+        </p>
+      </div>
+
+      <div class="curseur">
+        <div class="curseur-tete">
+          <label for="c-tendvac">Dérive de la vacance</label>
+          <span class="curseur-valeur" id="v-tendvac"></span>
+        </div>
+        <input type="range" id="c-tendvac" min="-6" max="10" step="0.5">
+        <p class="curseur-note">
+          Maximum, en points de vacance gagnés entre 2011 et 2022. Une vacance
+          qui monte est un marché qui se vide en temps réel — le signal le plus
+          direct du déclin. Médiane : +0,6 pt. 29 % dépassent +2 pts.
+        </p>
+      </div>
+
+      <div class="curseur">
+        <div class="curseur-tete">
+          <label for="c-prix">Prix au m² maximum</label>
+          <span class="curseur-valeur" id="v-prix"></span>
+        </div>
+        <input type="range" id="c-prix" min="500" max="6000" step="50">
+        <p class="curseur-note">
+          Prix réellement payés (DVF), pas prix affichés. Reims est à 2 731 €,
+          Le Havre à 2 308 €, Saint-Étienne à 1 210 €.
+        </p>
+      </div>
+
+      <div class="curseur">
+        <div class="curseur-tete">
+          <label>Taxe foncière au m²</label>
+          <span class="curseur-valeur" id="v-tf"></span>
+        </div>
+        <div class="curseur-double">
+          <div class="curseur-double-ligne">
+            <span class="curseur-mini">min</span>
+            <input type="range" id="c-tf-min" min="5" max="40" step="1">
+          </div>
+          <div class="curseur-double-ligne">
+            <span class="curseur-mini">max</span>
+            <input type="range" id="c-tf-max" min="5" max="40" step="1">
+          </div>
+        </div>
+        <p class="curseur-note">
+          Estimation à partir du taux voté. 124 €/mois d'écart entre les
+          extrêmes. Un minimum permet d'écarter les taux anormalement bas,
+          souvent le signe d'une commune qui sous-investit dans ses services.
+        </p>
+      </div>
+
+      <div class="curseur">
+        <div class="curseur-tete">
+          <label for="c-ventes">Ventes annuelles minimum</label>
+          <span class="curseur-valeur" id="v-ventes"></span>
+        </div>
+        <input type="range" id="c-ventes" min="0" max="500" step="10">
+        <p class="curseur-note">Liquidité à la revente. Sous 30, on entre difficilement et on sort mal.</p>
+      </div>
+
+      <div class="curseur">
+        <div class="curseur-tete">
+          <label>Population</label>
+          <span class="curseur-valeur" id="v-pop"></span>
+        </div>
+        <div class="curseur-double">
+          <div class="curseur-double-ligne">
+            <span class="curseur-mini">min</span>
+            <input type="range" id="c-pop-min" min="0" max="100000" step="500">
+          </div>
+          <div class="curseur-double-ligne">
+            <span class="curseur-mini">max</span>
+            <input type="range" id="c-pop-max" min="0" max="550000" step="5000">
+          </div>
+        </div>
+        <p class="curseur-note">
+          Une petite commune dépend souvent d'un employeur unique. Le maximum
+          va jusqu'à 550 000 — au-delà de la plus grande commune du jeu de
+          données (Toulouse, 514 819 hab.), pour ne jamais l'exclure par
+          défaut. Un maximum bas permet à l'inverse d'écarter les métropoles
+          et de rester sur des villes-centres.
+        </p>
+      </div>
+
+      <label class="bascule">
+        <input type="checkbox" id="c-fiable">
+        <span>Loyers mesurés localement uniquement — écarte les valeurs empruntées à une maille régionale (86 % des communes)</span>
+      </label>
+
+      <label class="bascule">
+        <input type="checkbox" id="c-exigvac">
+        <span>Exiger la donnée de vacance — 30 % des communes sont secrétisées par le secret statistique, leur vacance est inconnue et non nulle</span>
+      </label>
+
+      <div class="rail-pied">
+        <button class="reinit" id="reinit">Revenir aux positions de départ</button>
+      </div>
+    </aside>
+
+    <section>
+      <div class="synthese">
+        <div class="compteurs">
+          <div><span class="compteur-valeur" id="n-retenues"></span>
+               <span class="compteur-libelle">communes retenues</span></div>
+          <div class="c-ok"><span class="compteur-valeur" id="n-saines"></span>
+               <span class="compteur-libelle">sans alerte</span></div>
+          <div class="c-warn"><span class="compteur-valeur" id="n-vigilance"></span>
+               <span class="compteur-libelle">à vérifier</span></div>
+          <div class="c-risk"><span class="compteur-valeur" id="n-danger"></span>
+               <span class="compteur-libelle">signaux lourds</span></div>
+        </div>
+        <div class="histo">
+          <p class="histo-titre">Distribution de l'effort mensuel — en bleu, ce que tes curseurs retiennent</p>
+          <div class="barres" id="barres"></div>
+          <div class="barre-axe"><span>cashflow positif</span><span>+200 €</span><span>+400 €</span></div>
+        </div>
+      </div>
+
+      <div class="tableau-boite">
+        <div class="tableau-tete">
+          <h2 id="titre-tableau">Résultats</h2>
+          <div class="tri">
+            <label for="c-tri">Trier par</label>
+            <select id="c-tri">
+              <option value="effort">Effort mensuel croissant</option>
+              <option value="p20">Résultat à 20 ans</option>
+              <option value="p15">Résultat à 15 ans</option>
+              <option value="pop">Population décroissante</option>
+              <option value="ventes">Liquidité du marché</option>
+              <option value="tf">Taxe foncière croissante</option>
+              <option value="vac">Vacance longue croissante</option>
+              <option value="men">Ménages — croissance décroissante</option>
+              <option value="tend">Dérive de la vacance croissante</option>
+            </select>
+          </div>
+        </div>
+        <div class="defilement"><table>
+          <thead><tr>
+            <th>Commune</th><th>Signaux</th><th>Pop.</th><th>Surf.</th>
+            <th>Prix</th><th>Loyer</th><th>Effort</th>
+            <th>15 ans</th><th>20 ans</th><th>Brut</th><th>Vac.&nbsp;&gt;2a</th><th>Ménages</th>
+          </tr></thead>
+          <tbody id="corps"></tbody>
+        </table></div>
+        <div class="reste" id="reste"></div>
+      </div>
+
+      <footer>
+        <p><strong>Sources.</strong> Loyers : carte des loyers ANIL 2025 (loyers d'annonce
+        charges comprises pour un bien non meublé — les charges sont déduites, la prime
+        meublé de 12 % ajoutée, puis un coefficient de prudence de 0,93 appliqué).
+        Prix : statistiques DVF de la DGFiP, prix médians réellement payés.
+        Taxe foncière : fichier REI de la DGFiP, estimée à partir du taux voté.
+        Population : populations légales INSEE.</p>
+        <p><strong>Ce que le calcul suppose.</strong> Régime <code>LMNP réel</code>,
+        revalorisation nulle, loyers non indexés sur l'IRL — trois hypothèses
+        volontairement pessimistes. « 15 ans » et « 20 ans » supposent une revente,
+        frais d'agence et impôt de plus-value déduits.</p>
+        <p><strong>Ce qui manque.</strong> Vacance de longue durée, évolution des ménages
+        et de l'emploi, DPE. Tant qu'ils ne sont pas là, aucune ligne de ce tableau ne
+        justifie un appel à une agence.</p>
+      </footer>
+    </section>
+  </div>
+</div>
+
+<script id="donnees" type="application/json">__DONNEES__</script>
+<script>
+(function () {
+  "use strict";
+  const brut = JSON.parse(document.getElementById("donnees").textContent);
+  const COLS = brut.colonnes;
+  const idx = {};
+  COLS.forEach((c, i) => { idx[c] = i; });
+
+  // Le JSON est colonnaire pour rester compact : les colonnes propres à la
+  // commune d'abord, puis une opération par surface évaluée.
+  const SURFACES = brut.surfaces;
+  const P = brut.profil || {};
+  const CH = brut.champs_operation;
+  const o = {};
+  CH.forEach((c, i) => { o[c] = i; });
+  const base = COLS.length;
+
+  const COMMUNES = brut.communes.map(r => ({
+    nom: r[idx.nom], dep: r[idx.departement], pop: r[idx.population],
+    prixM2: r[idx.prix_m2], tf: r[idx.taxe_fonciere_m2], ventes: r[idx.nb_ventes],
+    fiable: r[idx.loyer_fiable] === 1,
+    vacLong: r[idx.taux_vacance_longue],
+    vacCourt: r[idx.taux_vacance_courte],
+    evolMen: r[idx.evol_menages],
+    evolPop: r[idx.evol_population],
+    soldeNat: r[idx.solde_naturel],
+    tendVac: r[idx.evol_vacance_points],
+    // Prix, rendement et respect du budget ne sont pas transportés : ce sont
+    // des multiplications exactes sur des colonnes déjà présentes. Seuls
+    // l'effort, le loyer et les patrimoines viennent du moteur financier.
+    ops: SURFACES.map((surf, i) => {
+      const v = r[base + i];
+      const prix = Math.round(r[idx.prix_m2] * surf);
+      const coutTotal = prix * P.coef_notaire + P.frais_fixes;
+      return {
+        surface: surf, prix: prix, loyer: v[o.loyer_mensuel],
+        effort: v[o.effort_mensuel], p15: v[o.patrimoine_15],
+        p20: v[o.patrimoine_20],
+        brut: prix > 0 ? (v[o.loyer_mensuel] * 12) / prix : 0,
+        dansBudget: coutTotal <= P.budget_max
+      };
+    })
+  }));
+
+  // Les alertes se recalculent ici plutôt que d'être figées à l'export :
+  // un jugement doit rester visible et modifiable, pas gravé dans les données.
+  // Elles portent sur la PLAGE de surfaces choisie, pas sur une taille unique :
+  // le pire cas atteignable dans la plage suffit à déclencher le signal, même
+  // si une autre taille de la même plage s'en tire mieux.
+  function alertes(c, plage) {
+    const a = [];
+    if (plage.effortMin > PLAFOND_EFFORT)
+      a.push(["d", "effort dès " + plage.effortMin + " € > ton plafond"]);
+    if (plage.brutMax >= 0.12)
+      a.push(["d", "rendement jusqu'à " + (plage.brutMax * 100).toFixed(0) + " %"]);
+    else if (plage.brutMax >= 0.10)
+      a.push(["v", "rendement jusqu'à " + (plage.brutMax * 100).toFixed(0) + " %"]);
+    if (c.prixM2 < 800) a.push(["d", "prix effondré"]);
+    if (c.ventes < 30) a.push(["d", "marché étroit"]);
+    else if (c.ventes < 80) a.push(["v", "peu de ventes"]);
+    if (!c.fiable) a.push(["v", "loyer emprunté"]);
+    if (c.pop < 5000) a.push(["v", "petite commune"]);
+    if (c.tf > 20) a.push(["v", "taxe foncière"]);
+    // Vacance : null n'est pas zéro. Une commune secrétisée est muette, pas saine.
+    if (c.vacLong === null) a.push(["v", "vacance non publiée"]);
+    else if (c.vacLong >= 0.08) a.push(["d", "vacance longue " + pct(c.vacLong)]);
+    else if (c.vacLong >= 0.055) a.push(["v", "vacance longue " + pct(c.vacLong)]);
+    if (c.vacCourt !== null && c.vacCourt >= 0.075)
+      a.push(["v", "vacance <2 ans " + jours(c.vacCourt) + "/an"]);
+    // Trajectoire : ce qui distingue une ville qui se tient d'une ville qui
+    // se vide. Un niveau se rattrape, une pente rarement.
+    if (c.evolMen !== null && c.evolMen < 0)
+      a.push(["d", "ménages " + pctSigne(c.evolMen) + "/an"]);
+    if (c.tendVac !== null && c.tendVac > 4)
+      a.push(["d", "vacance +" + c.tendVac.toFixed(1).replace(".", ",") + " pts en 11 ans"]);
+    else if (c.tendVac !== null && c.tendVac > 2)
+      a.push(["v", "vacance +" + c.tendVac.toFixed(1).replace(".", ",") + " pts en 11 ans"]);
+    return a;
+  }
+  function pct(x) { return (x * 100).toFixed(1).replace(".", ",") + " %"; }
+  // Bornes d'une plage de valeurs, en un seul texte — jamais de fourchette
+  // affichée si les deux bornes atteignables sont identiques.
+  function plageTxt(min, max, fmt) { return min === max ? fmt(min) : fmt(min) + " – " + fmt(max); }
+  // Un taux de stock devient une durée moyenne en le multipliant par l'année.
+  // Valable pour la moyenne du parc, jamais pour un logement en particulier.
+  function jours(x) { return Math.round(x * 365) + " j"; }
+  function pctSigne(x) {
+    return (x >= 0 ? "+" : "") + (x * 100).toFixed(2).replace(".", ",") + " %";
+  }
+
+  const DEFAUTS = brut.curseurs_par_defaut || {};
+  // Plafond d'effort que l'investisseur s'est fixé. Distinct du curseur :
+  // le curseur sert à explorer, ce plafond dit ce qui est réellement tenable.
+  const PLAFOND_EFFORT = (brut.profil || {}).effort_max_mensuel ?? 100;
+  const champs = {
+    surfaceMin: document.getElementById("c-surface-min"),
+    surfaceMax: document.getElementById("c-surface-max"),
+    effort: document.getElementById("c-effort"),
+    vaclong: document.getElementById("c-vaclong"),
+    vaccourt: document.getElementById("c-vaccourt"),
+    menages: document.getElementById("c-menages"),
+    tendvac: document.getElementById("c-tendvac"),
+    exigvac: document.getElementById("c-exigvac"),
+    brut: document.getElementById("c-brut"),
+    prix: document.getElementById("c-prix"),
+    tfMin: document.getElementById("c-tf-min"),
+    tfMax: document.getElementById("c-tf-max"),
+    ventes: document.getElementById("c-ventes"),
+    popMin: document.getElementById("c-pop-min"),
+    popMax: document.getElementById("c-pop-max"),
+    fiable: document.getElementById("c-fiable"),
+    tri: document.getElementById("c-tri")
+  };
+
+  // Empêche qu'un minimum dépasse son maximum quand on glisse l'un au-delà
+  // de l'autre : sans ça une plage inversée renverrait silencieusement zéro
+  // commune, comme une liste vide dont on ne verrait pas la cause.
+  function clamperPaire(elMin, elMax) {
+    elMin.addEventListener("input", () => {
+      if (+elMin.value > +elMax.value) elMax.value = elMin.value;
+    });
+    elMax.addEventListener("input", () => {
+      if (+elMax.value < +elMin.value) elMin.value = elMax.value;
+    });
+  }
+  clamperPaire(champs.surfaceMin, champs.surfaceMax);
+  clamperPaire(champs.tfMin, champs.tfMax);
+  clamperPaire(champs.popMin, champs.popMax);
+
+  function reinitialiser() {
+    // Bornes dérivées des surfaces réellement calculées, jamais recopiées à
+    // la main : si le référentiel change de grille, le curseur suit.
+    const sMin = SURFACES[0], sMax = SURFACES[SURFACES.length - 1];
+    const sStep = SURFACES.length > 1 ? SURFACES[1] - SURFACES[0] : 5;
+    [champs.surfaceMin, champs.surfaceMax].forEach(el => {
+      el.min = sMin; el.max = sMax; el.step = sStep;
+    });
+    // Départ sur la plage entière : aucune taille n'est présélectionnée.
+    champs.surfaceMin.value = sMin;
+    champs.surfaceMax.value = sMax;
+    champs.effort.value = DEFAUTS.effort_mensuel_max ?? 100;
+    champs.brut.value = (DEFAUTS.rendement_brut_max ?? 0.10) * 100;
+    champs.prix.value = DEFAUTS.prix_m2_max ?? 1900;
+    champs.tfMin.value = Number(champs.tfMin.min);
+    champs.tfMax.value = DEFAUTS.taxe_fonciere_m2_max ?? 22;
+    champs.ventes.value = DEFAUTS.transactions_annuelles_min ?? 80;
+    champs.popMin.value = DEFAUTS.population_min ?? 5000;
+    champs.popMax.value = Number(champs.popMax.max);
+    champs.fiable.checked = DEFAUTS.loyer_fiable_uniquement !== false;
+    champs.vaclong.value = (DEFAUTS.vacance_longue_max ?? 0.06) * 100;
+    champs.vaccourt.value = Math.round((DEFAUTS.vacance_courte_max ?? 0.10) * 365);
+    champs.exigvac.checked = DEFAUTS.exiger_donnee_vacance === true;
+    champs.menages.value = Math.round((DEFAUTS.evol_menages_min ?? 0) * 10000);
+    champs.tendvac.value = DEFAUTS.derive_vacance_max ?? 2;
+  }
+
+  const euro = n => n.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " €";
+  const signe = n => (n > 0 ? "+" : "") + euro(n);
+
+  function filtrer() {
+    const surfMin = +champs.surfaceMin.value;
+    const surfMax = +champs.surfaceMax.value;
+    const maxEffort = +champs.effort.value;
+    const maxBrut = +champs.brut.value / 100;
+    const maxPrix = +champs.prix.value;
+    const minTf = +champs.tfMin.value;
+    const maxTf = +champs.tfMax.value;
+    const minVentes = +champs.ventes.value;
+    const minPop = +champs.popMin.value;
+    const maxPop = +champs.popMax.value;
+    const fiableSeul = champs.fiable.checked;
+    const maxVacLong = +champs.vaclong.value / 100;
+    const maxVacCourt = +champs.vaccourt.value / 365;
+    const exigVac = champs.exigvac.checked;
+    const minMenages = +champs.menages.value / 10000;
+    const maxTendVac = +champs.tendvac.value;
+
+    const retenues = [];
+    for (const c of COMMUNES) {
+      if (c.prixM2 > maxPrix) continue;
+      if (c.tf < minTf || c.tf > maxTf) continue;
+      if (c.ventes < minVentes) continue;
+      if (c.pop < minPop || c.pop > maxPop) continue;
+      if (fiableSeul && !c.fiable) continue;
+      if (c.evolMen !== null && c.evolMen < minMenages) continue;
+      if (c.tendVac !== null && c.tendVac > maxTendVac) continue;
+      // Une vacance inconnue ne passe le filtre que si l'utilisateur accepte
+      // l'inconnu : elle n'est jamais assimilée à une vacance nulle.
+      if (c.vacLong === null || c.vacCourt === null) {
+        if (exigVac) continue;
+      } else if (c.vacLong > maxVacLong || c.vacCourt > maxVacCourt) continue;
+
+      // Surface : le code ne choisit pas une taille pour l'utilisateur. On
+      // calcule ce qui est atteignable dans la plage qu'il a lui-même posée,
+      // et seule l'existence d'AU MOINS UNE taille conforme retient la
+      // commune — c'est l'utilisateur qui choisira laquelle.
+      const achats = c.ops.filter(op =>
+        op.surface >= surfMin && op.surface <= surfMax &&
+        op.dansBudget && op.effort <= maxEffort && op.brut <= maxBrut
+      );
+      if (!achats.length) continue;
+
+      const opBest = achats.reduce((m, o) => (o.effort < m.effort ? o : m));
+      const plage = {
+        surfaceMin: Math.min(...achats.map(o => o.surface)),
+        surfaceMax: Math.max(...achats.map(o => o.surface)),
+        prixMin: Math.min(...achats.map(o => o.prix)),
+        prixMax: Math.max(...achats.map(o => o.prix)),
+        loyerMin: Math.min(...achats.map(o => o.loyer)),
+        loyerMax: Math.max(...achats.map(o => o.loyer)),
+        effortMin: Math.min(...achats.map(o => o.effort)),
+        effortMax: Math.max(...achats.map(o => o.effort)),
+        p15Min: Math.min(...achats.map(o => o.p15)),
+        p15Max: Math.max(...achats.map(o => o.p15)),
+        p20Min: Math.min(...achats.map(o => o.p20)),
+        p20Max: Math.max(...achats.map(o => o.p20)),
+        brutMin: Math.min(...achats.map(o => o.brut)),
+        brutMax: Math.max(...achats.map(o => o.brut))
+      };
+
+      const a = alertes(c, plage);
+      retenues.push({
+        c: c, op: opBest, plage: plage, alertes: a,
+        severite: a.some(x => x[0] === "d") ? "danger" : a.length ? "vigilance" : "sain"
+      });
+    }
+    return retenues;
+  }
+
+  const TRIS = {
+    // « op » reste la meilleure taille atteignable (effort minimum) dans la
+    // plage : le tri porte sur le meilleur cas de chaque commune.
+    effort: (a, b) => a.plage.effortMin - b.plage.effortMin,
+    p20: (a, b) => b.plage.p20Max - a.plage.p20Max,
+    p15: (a, b) => b.plage.p15Max - a.plage.p15Max,
+    pop: (a, b) => b.c.pop - a.c.pop,
+    ventes: (a, b) => b.c.ventes - a.c.ventes,
+    tf: (a, b) => a.c.tf - b.c.tf,
+    // Les communes sans donnée vont en fin de tri : inconnu n'est pas bon.
+    vac: (a, b) => (a.c.vacLong ?? 9) - (b.c.vacLong ?? 9),
+    men: (a, b) => (b.c.evolMen ?? -9) - (a.c.evolMen ?? -9),
+    tend: (a, b) => (a.c.tendVac ?? 99) - (b.c.tendVac ?? 99)
+  };
+
+  const PLAFOND_AFFICHE = 150;
+
+  function dessinerHisto(retenues) {
+    const surfMin = +champs.surfaceMin.value, surfMax = +champs.surfaceMax.value;
+    const set = new Set(retenues.map(r => r.c));
+    const PAS = 25, DEBUT = -200, FIN = 400;
+    const n = Math.ceil((FIN - DEBUT) / PAS);
+    const total = new Array(n).fill(0), gardes = new Array(n).fill(0);
+    COMMUNES.forEach(c => {
+      // Fond de l'histogramme : meilleur effort atteignable dans la plage de
+      // surfaces, sous la seule contrainte du budget — pas des autres
+      // curseurs, pour montrer le potentiel brut derrière ce qui est retenu.
+      const achats = c.ops.filter(op =>
+        op.surface >= surfMin && op.surface <= surfMax && op.dansBudget
+      );
+      if (!achats.length) return;
+      const meilleur = Math.min(...achats.map(o => o.effort));
+      const i = Math.min(n - 1, Math.max(0, Math.floor((meilleur - DEBUT) / PAS)));
+      total[i]++;
+      if (set.has(c)) gardes[i]++;
+    });
+    const max = Math.max(1, ...total);
+    document.getElementById("barres").innerHTML = total.map((t, i) => {
+      const h = Math.max(2, Math.round((t / max) * 100));
+      const cls = gardes[i] > 0 ? "barre retenue" : "barre";
+      return '<div class="' + cls + '" style="height:' + h + '%" title="' +
+             t + ' communes"></div>';
+    }).join("");
+  }
+
+  function rendre() {
+    const retenues = filtrer();
+    retenues.sort(TRIS[champs.tri.value] || TRIS.effort);
+
+    document.getElementById("v-surface").textContent =
+      plageTxt(+champs.surfaceMin.value, +champs.surfaceMax.value, x => x + " m²");
+    document.getElementById("v-menages").textContent =
+      pctSigne(+champs.menages.value / 10000) + "/an";
+    document.getElementById("v-tendvac").textContent =
+      (+champs.tendvac.value >= 0 ? "+" : "") +
+      (+champs.tendvac.value).toFixed(1).replace(".", ",") + " pts";
+    document.getElementById("v-vaclong").textContent =
+      (+champs.vaclong.value).toFixed(1).replace(".", ",") + " %";
+    document.getElementById("v-vaccourt").textContent =
+      champs.vaccourt.value + " j/an";
+    document.getElementById("v-effort").textContent =
+      (+champs.effort.value <= 0 ? "cashflow ≥ " : "≤ ") + euro(Math.abs(+champs.effort.value));
+    document.getElementById("v-brut").textContent = (+champs.brut.value).toFixed(1) + " %";
+    document.getElementById("v-prix").textContent = euro(+champs.prix.value) + "/m²";
+    document.getElementById("v-tf").textContent =
+      plageTxt(+champs.tfMin.value, +champs.tfMax.value, x => euro(x) + "/m²");
+    document.getElementById("v-ventes").textContent = champs.ventes.value + " ventes";
+    document.getElementById("v-pop").textContent = plageTxt(
+      +champs.popMin.value, +champs.popMax.value,
+      x => x.toLocaleString("fr-FR") + " hab."
+    );
+
+    const saines = retenues.filter(r => r.severite === "sain").length;
+    const vig = retenues.filter(r => r.severite === "vigilance").length;
+    const dang = retenues.filter(r => r.severite === "danger").length;
+    document.getElementById("n-retenues").textContent = retenues.length.toLocaleString("fr-FR");
+    document.getElementById("n-saines").textContent = saines.toLocaleString("fr-FR");
+    document.getElementById("n-vigilance").textContent = vig.toLocaleString("fr-FR");
+    document.getElementById("n-danger").textContent = dang.toLocaleString("fr-FR");
+
+    dessinerHisto(retenues);
+
+    const corps = document.getElementById("corps");
+    if (!retenues.length) {
+      corps.innerHTML = '<tr><td colspan="12" class="vide texte">' +
+        "<strong>Aucune commune ne passe ces curseurs.</strong>" +
+        "Desserre le plus contraignant — souvent le prix au m² ou l'effort.</td></tr>";
+      document.getElementById("reste").textContent = "";
+      document.getElementById("titre-tableau").textContent = "Résultats";
+      return;
+    }
+
+    const affichees = retenues.slice(0, PLAFOND_AFFICHE);
+    corps.innerHTML = affichees.map(r => {
+      const c = r.c, op = r.op, pl = r.plage;
+      const puces = r.alertes.length
+        ? r.alertes.map(a => '<span class="puce ' + a[0] + '">' + a[1] + "</span>").join("")
+        : '<span class="puce aucune">aucun signal</span>';
+      // L'effort est affiché signe inversé (positif = cashflow), donc la
+      // borne « meilleure » de la plage vient du minimum brut d'effort et la
+      // borne « pire » de son maximum — le tri des deux reste croissant.
+      const effortTxt = pl.effortMin === pl.effortMax
+        ? signe(-pl.effortMin)
+        : signe(-pl.effortMax) + " – " + signe(-pl.effortMin);
+      return '<tr class="bande ' + r.severite + '">' +
+        '<td class="texte"><span class="nom-commune">' + c.nom +
+          '</span><span class="dep">' + c.dep + "</span></td>" +
+        '<td class="texte"><div class="puces">' + puces + "</div></td>" +
+        "<td>" + c.pop.toLocaleString("fr-FR") + "</td>" +
+        "<td>" + plageTxt(pl.surfaceMin, pl.surfaceMax, x => x + " m²") + "</td>" +
+        "<td>" + plageTxt(pl.prixMin, pl.prixMax, euro) + "</td>" +
+        "<td>" + plageTxt(pl.loyerMin, pl.loyerMax, euro) + "</td>" +
+        '<td class="' + (op.effort <= 0 ? "positif" : "negatif") + '">' +
+          effortTxt + "</td>" +
+        "<td>" + plageTxt(pl.p15Min, pl.p15Max, signe) + "</td>" +
+        "<td>" + plageTxt(pl.p20Min, pl.p20Max, signe) + "</td>" +
+        "<td>" + plageTxt(pl.brutMin, pl.brutMax, x => (x * 100).toFixed(1) + " %") + "</td>" +
+        "<td>" + (c.vacLong === null ? "n/d" : pct(c.vacLong)) + "</td>" +
+        '<td class="' + (c.evolMen !== null && c.evolMen < 0 ? "negatif" : "positif") + '">' +
+          (c.evolMen === null ? "n/d" : pctSigne(c.evolMen)) + "</td>" +
+        "</tr>";
+    }).join("");
+
+    document.getElementById("titre-tableau").textContent =
+      retenues.length.toLocaleString("fr-FR") + " communes retenues";
+    document.getElementById("reste").textContent = retenues.length > PLAFOND_AFFICHE
+      ? "Les " + PLAFOND_AFFICHE + " premières sont affichées. Resserre un curseur pour voir le reste."
+      : "Toutes les communes retenues sont affichées.";
+  }
+
+  Object.values(champs).forEach(el => {
+    el.addEventListener("input", rendre);
+    el.addEventListener("change", rendre);
+  });
+  document.getElementById("reinit").addEventListener("click", () => {
+    reinitialiser(); rendre();
+  });
+
+  reinitialiser();
+  rendre();
+})();
+</script>
